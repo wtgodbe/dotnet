@@ -1,5 +1,61 @@
 <Project>
 
+  <!--
+    Writes a copy of a NuGet.config that also contains the given local package sources. When the original config uses
+    package source mapping (e.g. the VMR's generated config), the given package patterns are mapped to the new sources so
+    packages produced earlier in this build can be restored.
+  -->
+  <UsingTask TaskName="_AddLocalSourcesToNuGetConfig" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourceConfigFile ParameterType="System.String" Required="true" />
+      <OutputConfigFile ParameterType="System.String" Required="true" />
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <PackagePatterns ParameterType="System.String[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Xml.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var document = XDocument.Load(SourceConfigFile);
+        var root = document.Root;
+        var sourceConfigDirectory = Path.GetDirectoryName(Path.GetFullPath(SourceConfigFile));
+
+        var packageSources = root.Element("packageSources");
+        if (packageSources == null)
+        {
+          packageSources = new XElement("packageSources");
+          root.Add(packageSources);
+        }
+
+        // The generated config lives in a different directory, so make relative local sources absolute.
+        foreach (var add in packageSources.Elements("add"))
+        {
+          var value = (string)add.Attribute("value");
+          if (!string.IsNullOrEmpty(value) && !value.Contains("://") && !Path.IsPathRooted(value))
+          {
+            add.SetAttributeValue("value", Path.GetFullPath(Path.Combine(sourceConfigDirectory, value)));
+          }
+        }
+
+        var mapping = root.Element("packageSourceMapping");
+        foreach (var source in Sources)
+        {
+          var key = source.GetMetadata("Key");
+          packageSources.Add(new XElement("add", new XAttribute("key", key), new XAttribute("value", source.ItemSpec)));
+          if (mapping != null)
+          {
+            mapping.Add(new XElement("packageSource", new XAttribute("key", key),
+              PackagePatterns.Select(p => new XElement("package", new XAttribute("pattern", p)))));
+          }
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(OutputConfigFile)));
+        document.Save(OutputConfigFile);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
   <Target Name="GenerateHostingStartupDeps" BeforeTargets="_GetPackageFiles">
     <PropertyGroup>
       <_DepsOutputDirectory>$(IntermediateOutputPath)se\</_DepsOutputDirectory>
@@ -11,6 +67,8 @@
         $(ArtifactsShippingPackagesDir);
         $(ArtifactsNonShippingPackagesDir)
       </_RsRestoreSources>
+      <_RsRestoreConfigFile Condition="'$(RestoreConfigFile)' != ''">$(_DepsOutputDirectory)NuGet.config</_RsRestoreConfigFile>
+      <_RsRestoreConfigProperty Condition="'$(_RsRestoreConfigFile)' != ''">RestoreConfigFile=$(_RsRestoreConfigFile)</_RsRestoreConfigProperty>
 
       <ManifestFileContents>
       <![CDATA[
@@ -50,6 +108,23 @@
     </ItemGroup>
     <MakeDir Directories="$(_DepsOutputDirectory)" />
 
+    <!--
+      An explicit RestoreConfigFile (set by the VMR) may use package source mapping, which ignores the unmapped local
+      package directories passed via RestoreAdditionalProjectSources. Add them as mapped sources for the packages this
+      build produces in the hosting startup closure.
+    -->
+    <ItemGroup Condition="'$(_RsRestoreConfigFile)' != ''">
+      <_RsLocalPackageSource Include="$(ArtifactsShippingPackagesDir)" Key="aspnetcore-local-shipping" />
+      <_RsLocalPackageSource Include="$(ArtifactsNonShippingPackagesDir)" Key="aspnetcore-local-nonshipping" />
+      <_RsLocalPackagePattern Include="@(HostingStartupPackageReference)" />
+      <_RsLocalPackagePattern Include="Microsoft.AspNetCore.AzureAppServicesIntegration;Microsoft.Extensions.Logging.AzureAppServices" />
+    </ItemGroup>
+    <_AddLocalSourcesToNuGetConfig Condition="'$(_RsRestoreConfigFile)' != ''"
+                                   SourceConfigFile="$(RestoreConfigFile)"
+                                   OutputConfigFile="$(_RsRestoreConfigFile)"
+                                   Sources="@(_RsLocalPackageSource)"
+                                   PackagePatterns="@(_RsLocalPackagePattern->Distinct())" />
+
     <!-- Generate runtime store -->
     <WriteLinesToFile File="$(_RuntimeStoreManifestFile)" Lines="$(ManifestFileContents)" Overwrite="true" Encoding="Unicode"/>
 
@@ -61,7 +136,8 @@
               RuntimeIdentifier=%(HostingStartupRuntimeStoreTargets.Runtime);
               ComposeDir=$(_RuntimeStoreOutput)\%(HostingStartupRuntimeStoreTargets.Runtime);
               SkipOptimization=true;
-              RestoreAdditionalProjectSources=$(_RsRestoreSources)" />
+              RestoreAdditionalProjectSources=$(_RsRestoreSources);
+              $(_RsRestoreConfigProperty)" />
     <!-- Generate deps -->
     <RemoveDir Directories="%(_HostingStartupPackageReference.WorkingDirectory)" />
 
@@ -76,7 +152,8 @@
               RuntimeFrameworkVersion=$(HostingStartupRuntimeFrameworkVersion);
               UseAppHost=false;
               NoBuild=false;
-              RestoreAdditionalProjectSources=$(_RsRestoreSources)" />
+              RestoreAdditionalProjectSources=$(_RsRestoreSources);
+              $(_RsRestoreConfigProperty)" />
 
     <MSBuild Projects="%(_HostingStartupPackageReference.Project)"
              Targets="Publish"
