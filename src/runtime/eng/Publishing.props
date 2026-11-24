@@ -39,6 +39,18 @@
   </ItemGroup>
 
   <!--
+    The cross-built hostfxr transport package (see eng/Subsets.props) is only consumed by the sdk within the same vertical.
+    Its symbol package keeps the default visibility so that the cross-built hostfxr's symbols are published.
+  -->
+  <ItemGroup Condition="'$(DotNetBuildFromVMR)' == 'true'">
+    <_HostFxrTransportArtifact Include="$(ArtifactsPackagesDir)**\runtime.*.Microsoft.DotNet.HostFxr.Transport.*.nupkg"
+                               Exclude="$(ArtifactsPackagesDir)**\runtime.*.Microsoft.DotNet.HostFxr.Transport.*.symbols.nupkg" />
+    <Artifact Update="@(_HostFxrTransportArtifact)"
+              Visibility="Vertical"
+              IsShipping="false" />
+  </ItemGroup>
+
+  <!--
     The VMR Workloads job builds the Mono toolchain workload pack MSIs and only depends on the short-stack verticals.
     The RID-agnostic workload packs it needs are already published by those verticals (see Signing.props), but the ref pack
     (which provides the runtime version) is published by the Windows x64 vertical. Publish the browser-wasm copy with Internal

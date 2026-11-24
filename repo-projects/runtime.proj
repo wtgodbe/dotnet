@@ -32,6 +32,8 @@
 
     <!-- Pass through special build modes controlled by properties -->
     <BuildArgs Condition="'$(PgoInstrument)' == 'true'">$(BuildArgs) $(FlagParameterPrefix)pgoinstrument</BuildArgs>
+    <!-- Cross-build hostfxr for the sdk's Visual Studio components. -->
+    <BuildArgs Condition="'$(BuildVSComponents)' == 'true'">$(BuildArgs) /p:BuildCrossArchHostFxrTransport=true</BuildArgs>
     <!-- Pass through the C++ library selection properties. -->
     <BuildArgs Condition="'$(TargetCxxStandardLibrary)' != ''">$(BuildArgs) /p:TargetCxxStandardLibrary=$(TargetCxxStandardLibrary)</BuildArgs>
     <BuildArgs Condition="'$(TargetCxxStandardLibraryStatic)' != ''">$(BuildArgs) /p:TargetCxxStandardLibraryStatic=$(TargetCxxStandardLibraryStatic)</BuildArgs>

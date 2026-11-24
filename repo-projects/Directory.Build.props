@@ -158,6 +158,19 @@
 
     <!-- Don't publish loose Windows PDBs for PGO assets. They're never used and they slow down publishing. -->
     <BuildArgs Condition="'$(PgoInstrument)' == 'true'">$(BuildArgs) /p:PublishWindowsPdb=false</BuildArgs>
+
+    <!--
+      The win-x64 vertical builds the sdk's Visual Studio components (MSBuildExtensions, TemplateLocator, VSTemplateLocator),
+      which carry hostfxr for every Windows architecture. runtime cross-builds the win-x86 and win-arm64 hostfxr for them.
+    -->
+    <BuildVSComponents Condition="'$(BuildVSComponents)' == '' and
+                                  '$(TargetOS)' == 'windows' and
+                                  '$(TargetArchitecture)' == 'x64' and
+                                  '$(PgoInstrument)' != 'true' and
+                                  '$(ShortStack)' != 'true' and
+                                  '$(BuildRuntimeProductsOnly)' != 'true' and
+                                  '$(DotNetBuildSourceOnly)' != 'true' and
+                                  ('$(DotNetBuildPass)' == '' or '$(DotNetBuildPass)' == '1')">true</BuildVSComponents>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(DotNetBuildSourceOnly)' == 'true'">

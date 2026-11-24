@@ -623,6 +623,17 @@
     <ProjectToBuild Include="@(PkgprojProjectToBuild)" Category="host" />
   </ItemGroup>
 
+  <!--
+    The Visual Studio components that the sdk produces (MSBuildExtensions, VSTemplateLocator) carry hostfxr for every
+    Windows architecture. In the VMR, cross-build hostfxr for win-x86 and win-arm64 in the win-x64 vertical and ship it in
+    a non-shipping transport package, so that the sdk can produce those components without waiting on the other verticals.
+  -->
+  <ItemGroup Condition="$(_subset.Contains('+host.pkg+')) and '$(BuildCrossArchHostFxrTransport)' == 'true' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x64'">
+    <ProjectToBuild Include="$(SharedNativeRoot)corehost\corehost.proj" AdditionalProperties="$(TargetCxxLibraryProperties);TargetArchitecture=x86;TargetRid=win-x86;PortableTargetRid=win-x86" Category="host" />
+    <ProjectToBuild Include="$(SharedNativeRoot)corehost\corehost.proj" AdditionalProperties="$(TargetCxxLibraryProperties);TargetArchitecture=arm64;TargetRid=win-arm64;PortableTargetRid=win-arm64" Category="host" />
+    <ProjectToBuild Include="$(InstallerProjectRoot)pkg\projects\hostfxr-transport-packages.proj" Category="host" />
+  </ItemGroup>
+
   <!-- Libraries test sets -->
   <ItemGroup Condition="$(_subset.Contains('+libs.pretest+'))">
     <ProjectToBuild Include="$(LibrariesProjectRoot)pretest.proj" Category="libs"  />

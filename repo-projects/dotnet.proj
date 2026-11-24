@@ -24,10 +24,9 @@
     <RepositoryReference Include="runtime" DotNetBuildPass="2" />
   </ItemGroup>
 
-  <!-- Build the ASP.NET Core hosting bundle and VS components. -->
+  <!-- Build the ASP.NET Core hosting bundle and site extension. -->
   <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x64'">
     <RepositoryReference Include="aspnetcore" DotNetBuildPass="2" />
-    <RepositoryReference Include="sdk" DotNetBuildPass="2" />
   </ItemGroup>
 
   <!-- Build the workloads. -->

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageDescription>Transport package for hostfxr cross-built for other Windows architectures, to be used by the sdk to build Visual Studio components</PackageDescription>
+    <!--
+      Build as a shipping package so that its version is stabilized along with the runtime packs (the sdk references it with
+      the runtime pack version). It is published with Vertical visibility and as non-shipping (see eng/Publishing.props).
+    -->
+    <_X86HostBinDir>$([MSBuild]::NormalizeDirectory('$(ArtifactsBinDir)', 'win-x86.$(HostConfiguration)', 'corehost'))</_X86HostBinDir>
+    <_Arm64HostBinDir>$([MSBuild]::NormalizeDirectory('$(ArtifactsBinDir)', 'win-arm64.$(HostConfiguration)', 'corehost'))</_Arm64HostBinDir>
+  </PropertyGroup>
+
+  <!-- The binaries are built by the cross-architecture corehost.proj builds in eng/Subsets.props. -->
+  <ItemGroup>
+    <File Include="$(_X86HostBinDir)hostfxr.dll">
+      <TargetPath>runtimes/win-x86/native</TargetPath>
+      <IsNative>true</IsNative>
+    </File>
+    <File Include="$(_X86HostBinDir)PDB\hostfxr.pdb">
+      <TargetPath>runtimes/win-x86/native</TargetPath>
+      <IsSymbolFile>true</IsSymbolFile>
+    </File>
+    <File Include="$(_Arm64HostBinDir)hostfxr.dll">
+      <TargetPath>runtimes/win-arm64/native</TargetPath>
+      <IsNative>true</IsNative>
+    </File>
+    <File Include="$(_Arm64HostBinDir)PDB\hostfxr.pdb">
+      <TargetPath>runtimes/win-arm64/native</TargetPath>
+      <IsSymbolFile>true</IsSymbolFile>
+    </File>
+  </ItemGroup>
+</Project>
