@@ -171,6 +171,22 @@
                                   '$(BuildRuntimeProductsOnly)' != 'true' and
                                   '$(DotNetBuildSourceOnly)' != 'true' and
                                   ('$(DotNetBuildPass)' == '' or '$(DotNetBuildPass)' == '1')">true</BuildVSComponents>
+
+    <!--
+      Each Windows vertical builds the ASP.NET Core hosting bundle for its own architecture. The ASP.NET Core Module installers
+      in the win-x64 and win-arm64 hosting bundles also carry the module for the architectures that those machines can emulate
+      or run under WoW64, so runtime cross-builds the host (libnethost) for the other Windows architectures for them.
+    -->
+    <BuildWindowsHostingBundle Condition="'$(BuildWindowsHostingBundle)' == '' and
+                                          '$(TargetOS)' == 'windows' and
+                                          ('$(TargetArchitecture)' == 'x64' or '$(TargetArchitecture)' == 'x86' or '$(TargetArchitecture)' == 'arm64') and
+                                          '$(PgoInstrument)' != 'true' and
+                                          '$(ShortStack)' != 'true' and
+                                          '$(BuildRuntimeProductsOnly)' != 'true' and
+                                          '$(DotNetBuildSourceOnly)' != 'true' and
+                                          ('$(DotNetBuildPass)' == '' or '$(DotNetBuildPass)' == '1')">true</BuildWindowsHostingBundle>
+    <BuildCrossArchHostTransport Condition="'$(BuildVSComponents)' == 'true' or
+                                            ('$(BuildWindowsHostingBundle)' == 'true' and '$(TargetArchitecture)' != 'x86')">true</BuildCrossArchHostTransport>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(DotNetBuildSourceOnly)' == 'true'">
