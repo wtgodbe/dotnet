@@ -30,6 +30,6 @@
     </File>
 
     <!-- By default, the packaging infrastructure excludes all PDBs from implementation packages. Keep libnethost.pdb. -->
-    <LibPackageExcludes Include="**\hostfxr.pdb" />
+    <LibPackageExcludes Include="%2A%2A\hostfxr.pdb" />
   </ItemGroup>
 </Project>
