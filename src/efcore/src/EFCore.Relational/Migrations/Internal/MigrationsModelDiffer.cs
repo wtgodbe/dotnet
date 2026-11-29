@@ -1360,7 +1360,7 @@ public class MigrationsModelDiffer : IMigrationsModelDiffer
 
     private static bool IsJsonCollectionColumn(JsonColumn jsonColumn)
         => jsonColumn.Table.ComplexTypeMappings.Any(m => m.TypeBase is IComplexType ct
-                && ct.GetContainerColumnName() == jsonColumn.Name
+                && jsonColumn.Table.FindColumn(ct.ComplexProperty) == jsonColumn
                 && ct.ComplexProperty.IsCollection
                 && !ct.ComplexProperty.DeclaringType.IsMappedToJson())
             || jsonColumn.Table.EntityTypeMappings.Any(m => m.TypeBase is IEntityType et
@@ -1480,6 +1480,7 @@ public class MigrationsModelDiffer : IMigrationsModelDiffer
                 && s.PrincipalColumns.Select(c => c.Name).SequenceEqual(
                     t.PrincipalColumns.Select(c => context.FindSource(c)?.Name))
                 && s.OnDeleteAction == t.OnDeleteAction
+                && s.Deferrability == t.Deferrability
                 && !HasDifferences(s.GetAnnotations(), t.GetAnnotations()));
 
     /// <summary>
