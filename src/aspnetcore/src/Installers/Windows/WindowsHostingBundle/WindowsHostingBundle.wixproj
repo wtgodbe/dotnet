@@ -2,6 +2,11 @@
 <Project>
   <Import Project="Sdk.props" Sdk="Microsoft.WixToolset.Sdk" />
   <PropertyGroup>
+    <!--
+      eng/Build.props passes Platform, but the repo-wide NuGet restore evaluates this project without it (Arcade then
+      defaults Platform to AnyCPU). Fall back to the target architecture so restore-time payload downloads are valid.
+    -->
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">$(TargetArchitecture)</Platform>
     <Name>dotnet-hosting-$(_ProductVersionForInstallers)-win-$(Platform)</Name>
     <OutputName>$(Name)</OutputName>
     <PackageFileName>$(Name).exe</PackageFileName>
