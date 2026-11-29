@@ -182,7 +182,6 @@
                                           ('$(TargetArchitecture)' == 'x64' or '$(TargetArchitecture)' == 'x86' or '$(TargetArchitecture)' == 'arm64') and
                                           '$(PgoInstrument)' != 'true' and
                                           '$(ShortStack)' != 'true' and
-                                          '$(BuildRuntimeProductsOnly)' != 'true' and
                                           '$(DotNetBuildSourceOnly)' != 'true' and
                                           ('$(DotNetBuildPass)' == '' or '$(DotNetBuildPass)' == '1')">true</BuildWindowsHostingBundle>
     <BuildCrossArchHostTransport Condition="'$(BuildVSComponents)' == 'true' or
