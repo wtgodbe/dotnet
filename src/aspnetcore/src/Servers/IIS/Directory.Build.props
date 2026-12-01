@@ -16,7 +16,7 @@
       libnethost for those from the cross-architecture host transport package that runtime builds in the same vertical.
     -->
     <_CrossArchHostTransportPackageName>runtime.win-$(TargetArchitecture).Microsoft.DotNet.HostFxr.Transport</_CrossArchHostTransportPackageName>
-    <LibNetHostPath Condition="'$(DotNetBuild)' == 'true' AND '$(DotNetBuildPass)' != '2' AND '$(HostArch)' != '$(TargetArchitecture)'">$(NuGetPackageRoot)$(_CrossArchHostTransportPackageName.ToLowerInvariant())\$(MicrosoftInternalRuntimeAspNetCoreTransportVersion)\runtimes\win-$(HostArch.ToLowerInvariant())\native</LibNetHostPath>
+    <LibNetHostPath Condition="'$(DotNetBuild)' == 'true' AND '$(DotNetBuildPass)' != '2' AND '$(HostArch)' != '$(TargetArchitecture)'">$(NuGetPackageRoot)$(_CrossArchHostTransportPackageName.ToLowerInvariant())\$(MicrosoftNETCoreAppRefPackageVersion)\runtimes\win-$(HostArch.ToLowerInvariant())\native</LibNetHostPath>
     <!-- This tools version MUST match the same version as runtime uses to compile libnethost.lib -->
     <PlatformToolsetVersion>145</PlatformToolsetVersion>
   </PropertyGroup>
@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.vcxproj' and '$(DotNetBuild)' == 'true' AND '$(DotNetBuildPass)' != '2' AND '$(BuildWindowsHostingBundle)' == 'true' AND '$(TargetArchitecture)' != 'x86' ">
-    <PackageReference Include="$(_CrossArchHostTransportPackageName)" VersionOverride="[$(MicrosoftInternalRuntimeAspNetCoreTransportVersion)]" PrivateAssets="all" ExcludeAssets="all" />
+    <PackageReference Include="$(_CrossArchHostTransportPackageName)" VersionOverride="[$(MicrosoftNETCoreAppRefPackageVersion)]" PrivateAssets="all" ExcludeAssets="all" />
   </ItemGroup>
 
 </Project>
