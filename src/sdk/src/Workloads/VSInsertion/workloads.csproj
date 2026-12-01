@@ -584,10 +584,12 @@
 
     <ItemGroup>
       <RuntimeManifestPackages Include="$(ManifestsPackageSource)Microsoft.NET.Workload.Mono.ToolChain.*Manifest-$(BuiltinWorkloadFeatureBand)*.*.nupkg"
+                               Exclude="$(ManifestsPackageSource)*.Manifest-*.Msi.*.nupkg"
                                MsiVersion="$(MsiVersion)"
                                SupportsMachineArch="true" />
 
       <EmsdkManifestPackages Include="$(ManifestsPackageSource)Microsoft.NET.Workload.Emscripten*.Manifest-$(BuiltinWorkloadFeatureBand)*.*.nupkg"
+                             Exclude="$(ManifestsPackageSource)*.Manifest-*.Msi.*.nupkg"
                              MsiVersion="$(MsiVersion)"
                              SupportsMachineArch="true" />
     </ItemGroup>
