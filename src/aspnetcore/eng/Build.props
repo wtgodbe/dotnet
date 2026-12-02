@@ -343,7 +343,7 @@
         <ProjectToBuild Condition=" '$(BuildInstallers)' == 'true'" Include="@(InstallerProject)" BuildStep="installer" />
       </ItemGroup>
 
-      <ItemGroup Condition="'$(DotNetBuild)' == 'true' AND '$(DotNetBuildSourceOnly)' != 'true' AND '$(TargetOsName)' == 'win' AND ('$(TargetArchitecture)' == 'x64' OR '$(TargetArchitecture)' == 'x86') AND '$(BuildManaged)' == 'true'">
+      <ItemGroup Condition="'$(DotNetBuild)' == 'true' AND '$(DotNetBuildSourceOnly)' != 'true' AND '$(TargetOsName)' == 'win' AND ('$(TargetArchitecture)' == 'x64' OR '$(TargetArchitecture)' == 'x86') AND '$(BuildManaged)' == 'true' AND '$(PgoInstrument)' != 'true'">
         <ProjectToBuild Include="$(RepoRoot)src\SiteExtensions\SiteExtensions.proj" BuildStep="siteextensions" />
       </ItemGroup>
     </Otherwise>
