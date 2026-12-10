@@ -616,7 +616,7 @@ stages:
       - ${{ if not(parameters.excludeRuntimeDependentJobs) }}:
         - template: ../jobs/vmr-build.yml
           parameters:
-            buildName: Windows
+            buildName: Windows_CrossDAC
             isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
             isCodeqlActive: ${{ parameters.isCodeqlActive }}
             sign: ${{ variables.signEnabled }}
