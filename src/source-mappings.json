@@ -36,10 +36,6 @@
       "defaultRemote": "https://github.com/dotnet/efcore"
     },
     {
-      "name": "emsdk",
-      "defaultRemote": "https://github.com/dotnet/emsdk"
-    },
-    {
       "name": "fsharp",
       "defaultRemote": "https://github.com/dotnet/fsharp"
     },
@@ -88,6 +84,7 @@
         "src/externalPackages/src/newtonsoft-json/**/*.pfx",
         "src/externalPackages/src/spectre-console/**/*.pfx",
         "src/externalPackages/src/vs-solutionpersistence/**/*.pfx",
+        "src/externalPackages/src/antissrf/nodejs/**",
         "src/externalPackages/src/antlr4/.github/**",
         "src/externalPackages/src/antlr4/Package.swift",
         "src/externalPackages/src/antlr4/antlr4-maven-plugin/**",

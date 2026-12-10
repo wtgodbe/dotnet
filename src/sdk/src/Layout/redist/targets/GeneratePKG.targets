@@ -6,7 +6,7 @@
 
       <!-- Properties for pkg build -->
       <!-- Keep in sync with SetOSTargetMinVersions in dotnet/runtime's root Directory.Build.props. -->
-      <MacOSMinimumVersion Condition="'$(MacOSMinimumVersion)' == ''">12.0</MacOSMinimumVersion>
+      <MacOSMinimumVersion Condition="'$(MacOSMinimumVersion)' == ''">14.0</MacOSMinimumVersion>
       <SharedHostComponentId>com.microsoft.dotnet.sharedhost.$(SharedHostVersion).component.osx.$(TargetArchitecture)</SharedHostComponentId>
       <HostFxrComponentId>com.microsoft.dotnet.hostfxr.$(HostFxrVersion).component.osx.$(TargetArchitecture)</HostFxrComponentId>
       <SharedFrameworkComponentId>com.microsoft.dotnet.sharedframework.$(SharedFrameworkNugetName).$(MicrosoftNETCoreAppRuntimePackageVersion).component.osx.$(TargetArchitecture)</SharedFrameworkComponentId>
@@ -136,11 +136,11 @@
           Outputs="$(SdkPKGInstallerFile)"
           DependsOnTargets="GenerateInstallerLayout;SetupPkgInputsOutputs;PrepareIntermediateSdkInstallerOutput">
     <!-- Copy ASP.NET runtime and targeting pack to the sdk layout, as we currently don't chain that in with a pkg dependency -->
-    <ExtractArchiveToDirectory SourceArchive="$(DownloadsFolder)$(AspNetCoreSharedFxArchiveFileName)"
-                               DestinationDirectory="$(IntermediateSdkInstallerOutputPath)"
-                               DirectoriesToCopy="shared/Microsoft.AspNetCore.App" />
-    <ExtractArchiveToDirectory SourceArchive="$(DownloadsFolder)$(AspNetTargetingPackArchiveFileName)"
-                               DestinationDirectory="$(IntermediateSdkInstallerOutputPath)" />
+    <Untar SourceFiles="$(DownloadsFolder)$(AspNetCoreSharedFxArchiveFileName)"
+           DestinationFolder="$(IntermediateSdkInstallerOutputPath)"
+           Include="$(AspNetCoreSharedFxExtractInclude)" />
+    <Untar SourceFiles="$(DownloadsFolder)$(AspNetTargetingPackArchiveFileName)"
+           DestinationFolder="$(IntermediateSdkInstallerOutputPath)" />
 
     <ItemGroup>
       <TemplateFiles Include="$(RedistInstallerLayoutPath)templates/**/*" />

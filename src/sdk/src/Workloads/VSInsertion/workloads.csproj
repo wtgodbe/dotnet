@@ -23,8 +23,8 @@
     WorkloadBuildMode splits the workload build so that the .NET product build (VMR) doesn't need a join
     on the Windows verticals:
       ''         Build the manifest MSIs, pack MSIs and VS components of all workloads (default).
-      'Vertical' Windows x64/arm64 verticals: build manifest MSIs for $(TargetArchitecture), build or reuse emsdk pack
-                 MSIs for that architecture and, on x64 only, build the VS components and package groups.
+      'Vertical' Windows x64/arm64 verticals: build manifest MSIs for $(TargetArchitecture), use the emsdk pack MSIs
+                 published by dotnet/emsdk for that architecture and, on x64 only, build the VS components and package groups.
       'Packs'    Workloads job: build only the Mono toolchain pack MSIs from the packs built by the short-stack verticals.
   -->
   <PropertyGroup Condition="'$(WorkloadBuildMode)' != ''">
@@ -63,9 +63,9 @@
   <PropertyGroup>
     <SwixBuildTargets>$(PkgMicrosoft_VisualStudioEng_MicroBuild_Plugins_SwixBuild)\build\Microsoft.VisualStudioEng.MicroBuild.Plugins.SwixBuild.targets</SwixBuildTargets>
 
-    <WixExe>$(PkgMicrosoft_Wix)\tools\net6.0\any\wix.exe</WixExe>
+    <WixExe>$(PkgMicrosoft_Wix)\tools\net8.0\any\wix.exe</WixExe>
     <HeatExe>$(PkgMicrosoft_WixToolset_Heat)\tools\net472\x64\heat.exe</HeatExe>
-    <WixExtensionsDir>wixext6</WixExtensionsDir>
+    <WixExtensionsDir>wixext7</WixExtensionsDir>
     <WixUIExtensionDir>$(PkgMicrosoft_WixToolset_UI_wixext)\$(WixExtensionsDir)\</WixUIExtensionDir>
     <WixDependencyExtensionDir>$(PkgMicrosoft_WixToolset_Dependency_wixext)\$(WixExtensionsDir)\</WixDependencyExtensionDir>
     <WixUtilExtensionDir>$(PkgMicrosoft_WixToolset_Util_wixext)\$(WixExtensionsDir)\</WixUtilExtensionDir>
@@ -80,7 +80,6 @@
   <Import Sdk="Microsoft.NET.Sdk" Project="Sdk.targets" />
 
   <ItemGroup>
-    <RuntimeWorkloadPacksToDownload Include="Microsoft.NET.Runtime.MonoTargets.Sdk" />
     <RuntimeWorkloadPacksToDownload Include="Microsoft.NET.Runtime.WebAssembly.Sdk" />
     <RuntimeWorkloadPacksToDownload Include="Microsoft.NET.Runtime.WebAssembly.Templates.net12" />
     <RuntimeWorkloadPacksToDownload Include="Microsoft.NET.Runtime.WebAssembly.Wasi.Sdk" />
@@ -101,14 +100,14 @@
     <RuntimeWorkloadPacksToDownload Include="Microsoft.NETCore.App.Runtime.win-x64" ExcludeAsMsi="true" />
     <RuntimeWorkloadPacksToDownload Include="Microsoft.NETCore.App.Runtime.win-x86" ExcludeAsMsi="true" />
 
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Cache.win-x64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Cache.win-arm64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Node.win-x64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Node.win-arm64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Python.win-x64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Python.win-arm64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-x64" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-arm64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Cache.win-x64" MsiPlatform="x64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Cache.win-arm64" MsiPlatform="arm64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Node.win-x64" MsiPlatform="x64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Node.win-arm64" MsiPlatform="arm64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Python.win-x64" MsiPlatform="x64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Python.win-arm64" MsiPlatform="arm64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-x64" MsiPlatform="x64" />
+    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-arm64" MsiPlatform="arm64" />
   </ItemGroup>
 
   <!-- The Workloads job only has the short-stack packs: skip the Windows runtime packs and the emsdk packs. -->
@@ -120,11 +119,13 @@
   <!-- The Windows verticals only process the emsdk packs for their own architecture. -->
   <ItemGroup Condition="'$(WorkloadBuildMode)' == 'Vertical'">
     <RuntimeWorkloadPacksToDownload Remove="@(RuntimeWorkloadPacksToDownload)" />
-    <EmsdkWorkloadPacksToDownload Remove="@(EmsdkWorkloadPacksToDownload)" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Cache.win-$(TargetArchitecture)" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Node.win-$(TargetArchitecture)" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Python.win-$(TargetArchitecture)" />
-    <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-$(TargetArchitecture)" />
+    <_OtherArchEmsdkWorkloadPacks Include="@(EmsdkWorkloadPacksToDownload)" Exclude="@(EmsdkWorkloadPacksToDownload->WithMetadataValue('MsiPlatform', '$(TargetArchitecture)'))" />
+    <EmsdkWorkloadPacksToDownload Remove="@(_OtherArchEmsdkWorkloadPacks)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The emsdk repo builds, signs and publishes the MSI packages for its packs at the same version as the packs. -->
+    <EmsdkWorkloadMsiPackages Include="@(EmsdkWorkloadPacksToDownload->'%(Identity).Msi.%(MsiPlatform)')" />
   </ItemGroup>
 
   <ItemGroup>
@@ -139,31 +140,11 @@
          version for the emsdk packages, whose own IDs contain the Emscripten version and the RID -->
     <PackageDownload Include="@(RuntimeWorkloadPacksToDownload)" Version="[$(MicrosoftNETCoreAppRuntimePackageVersion)]" />
     <PackageDownload Include="@(EmsdkWorkloadPacksToDownload)" Version="[$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion)]" />
+    <PackageDownload Include="@(EmsdkWorkloadMsiPackages)" Version="[$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion)]" />
   </ItemGroup>
-
-  <Target Name="_GetEmsdkWorkloadMsiPackages">
-    <ItemGroup>
-      <!-- For RID-specific packages, add single MSI with matching architecture -->
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.x64"
-                                Condition="$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-x64'))" />
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.x86"
-                                Condition="$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-x86'))" />
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.arm64"
-                                Condition="$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-arm64'))" />
-
-      <!-- For non-RID-specific packages, add MSI packages for all three architectures -->
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.x86"
-                                Condition="!$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-'))" />
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.x64"
-                                Condition="!$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-'))" />
-      <EmsdkWorkloadMsiPackages Include="%(EmsdkWorkloadPacksToDownload.Identity).Msi.arm64"
-                                Condition="!$([System.String]::Copy('%(EmsdkWorkloadPacksToDownload.Identity)').Contains('.win-'))" />
-    </ItemGroup>
-  </Target>
 
   <Target Name="_AddMsiPackageDownloads"
           BeforeTargets="CollectPackageDownloads"
-          DependsOnTargets="_GetEmsdkWorkloadMsiPackages"
           Condition="'$(BuildWorkloads)' == 'true' and '$(DownloadWorkloadMsis)' == 'true'">
     <ItemGroup>
       <!-- MSI packages for RuntimeWorkloadPacksToDownload -->
@@ -225,7 +206,7 @@
             _CollectDownloadedWorkloadPacks;
             _CollectDownloadedWorkloadMsis;
             _FindMSBuild;
-            _GetPublishedEmsdkWorkloadMsis;
+            _CollectEmsdkWorkloadMsis;
             BuildWorkloadMsis"
           Condition="'$(BuildWorkloads)' == 'true'">
   </Target>
@@ -247,50 +228,14 @@
 
   <!--
     The emsdk packs have a fixed version that only changes when emsdk is updated, unlike the runtime packs which get a new
-    version in every build. Their MSI packages use the same version, so rebuilding them in every build produces packages
-    with the same identity but different content, which fails publishing. If a previous build already published the MSI
-    packages for the current emsdk version, CreateVisualStudioWorkload uses the MSIs from those packages for the VS drop
-    instead of building new ones, and we publish the existing packages so the content is identical.
-
-    The restore runs out of proc so that a missing package (i.e. the first build with a new emsdk version) isn't an error.
+    version in every build. The emsdk repo builds, signs and publishes the MSI packages for its packs, so we only use the
+    MSIs from those packages for the VS drop instead of building and publishing them here.
   -->
-  <Target Name="_GetPublishedEmsdkWorkloadMsis"
-          DependsOnTargets="_GetEmsdkWorkloadMsiPackages"
-          Condition="'$(BuildWorkloads)' == 'true' and '$(DownloadWorkloadMsis)' != 'true' and '@(EmsdkWorkloadPacksToDownload)' != ''">
-    <PropertyGroup>
-      <_EmsdkMsisRestoreProject>$(MSBuildThisFileDirectory)emsdk-msis.proj</_EmsdkMsisRestoreProject>
-      <_EmsdkMsisRestoreIntermediatePath>$(WorkloadIntermediateOutputPath)emsdk-msis</_EmsdkMsisRestoreIntermediatePath>
-      <_EmsdkMsisRestoreArgs>-p:EmsdkMsiPackageIds=&quot;@(EmsdkWorkloadMsiPackages, '|')&quot;</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs>$(_EmsdkMsisRestoreArgs) -p:EmsdkMsiPackageVersion=$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion)</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs>$(_EmsdkMsisRestoreArgs) -p:TargetFramework=$(TargetFramework)</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs>$(_EmsdkMsisRestoreArgs) -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false -p:ImportDirectoryPackagesProps=false</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs>$(_EmsdkMsisRestoreArgs) -p:BaseIntermediateOutputPath=&quot;$(_EmsdkMsisRestoreIntermediatePath)&quot;</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs>$(_EmsdkMsisRestoreArgs) -p:RestorePackagesPath=&quot;$(NuGetPackageRoot.TrimEnd('\/'))&quot;</_EmsdkMsisRestoreArgs>
-      <_EmsdkMsisRestoreArgs Condition="'$(RestoreConfigFile)' != ''">$(_EmsdkMsisRestoreArgs) -p:RestoreConfigFile=&quot;$(RestoreConfigFile)&quot;</_EmsdkMsisRestoreArgs>
-    </PropertyGroup>
-
-    <Exec Command="&quot;$(DotNetTool)&quot; restore &quot;$(_EmsdkMsisRestoreProject)&quot; $(_EmsdkMsisRestoreArgs)"
-          IgnoreExitCode="true"
-          IgnoreStandardErrorWarningFormat="true"
-          StandardOutputImportance="normal">
-      <Output TaskParameter="ExitCode" PropertyName="_EmsdkMsisRestoreExitCode" />
-    </Exec>
-
+  <Target Name="_CollectEmsdkWorkloadMsis"
+          Condition="'$(BuildWorkloads)' == 'true' and '$(DownloadWorkloadMsis)' != 'true'">
     <ItemGroup>
-      <!-- The global packages folder uses lowercase names, restore the casing of the locally built packages. -->
-      <_PublishedEmsdkWorkloadMsis Include="$(NuGetPackageRoot)$([System.String]::Copy('%(EmsdkWorkloadMsiPackages.Identity)').ToLowerInvariant())\$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion.ToLowerInvariant())\*.nupkg"
-                                   DestinationFile="$(ArtifactsShippingPackagesDir)%(EmsdkWorkloadMsiPackages.Identity).$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion).nupkg" />
+      <EmsdkWorkloadMsiPackageFiles Include="$(NuGetPackageRoot)\%(EmsdkWorkloadMsiPackages.Identity)\$(MicrosoftNETRuntimeEmscriptenInternalPackageVersion)\*.nupkg" />
     </ItemGroup>
-
-    <Message Importance="high"
-             Text="emsdk workload MSI packages for $(MicrosoftNETRuntimeEmscriptenInternalPackageVersion) are not published yet (restore exit code $(_EmsdkMsisRestoreExitCode)), building them."
-             Condition="'@(_PublishedEmsdkWorkloadMsis)' == ''" />
-    <Message Importance="high"
-             Text="Using previously published emsdk workload MSI package %(_PublishedEmsdkWorkloadMsis.DestinationFile)."
-             Condition="'@(_PublishedEmsdkWorkloadMsis)' != ''" />
-
-    <Copy SourceFiles="@(_PublishedEmsdkWorkloadMsis)"
-          DestinationFiles="@(_PublishedEmsdkWorkloadMsis->'%(DestinationFile)')" />
   </Target>
 
   <Target Name="_FindMSBuild">
@@ -315,39 +260,76 @@
 
       <!-- runtime components -->
       <_RuntimeComponentResources Include="microsoft-net-runtime-mono-tooling"
-                                  Title=".NET 11.0 Shared Mobile Build Tools"
+                                  Title=".NET 12.0 Shared Mobile Build Tools"
                                   Description="Shared build tasks for mobile platform development."/>
       <_RuntimeComponentResources Include="wasm-tools"
-                                  Title=".NET 11.0 WebAssembly Build Tools"
+                                  Title=".NET 12.0 WebAssembly Build Tools"
                                   Description="Build tools for WebAssembly ahead-of-time (AoT) compilation and native linking."/>
       <_RuntimeComponentResources Include="wasm-experimental"
-                                  Title=".NET 11.0 WebAssembly Experimental Tools"
-                                  Description=".NET 11.0 WebAssembly experimental tooling"/>
+                                  Title=".NET 12.0 WebAssembly Experimental Tools"
+                                  Description=".NET 12.0 WebAssembly experimental tooling"/>
       <_RuntimeComponentResources Include="wasi-experimental"
-                                  Title=".NET 11.0 Wasi Experimental"
-                                  Description=".NET 11.0 Experimental SDK and tooling for WASI"/>
+                                  Title=".NET 12.0 Wasi Experimental"
+                                  Description=".NET 12.0 Experimental SDK and tooling for WASI"/>
       <_RuntimeComponentResources Include="microsoft-net-runtime-android"
-                                  Title=".NET 11.0 Android Build Tools"
+                                  Title=".NET 12.0 Android Build Tools"
                                   Description="Build tools for Android compilation and native linking."/>
       <_RuntimeComponentResources Include="microsoft-net-runtime-android-aot"
-                                  Title=".NET 11.0 Android Build Tools (AoT)"
+                                  Title=".NET 12.0 Android Build Tools (AoT)"
                                   Description="Build tools for Android ahead-of-time (AoT) compilation and native linking."/>
       <_RuntimeComponentResources Include="microsoft-net-runtime-ios"
-                                  Title=".NET 11.0 iOS Build Tools"
+                                  Title=".NET 12.0 iOS Build Tools"
                                   Description="Build tools for iOS compilation and native linking."/>
       <_RuntimeComponentResources Include="microsoft-net-runtime-tvos"
-                                  Title=".NET 11.0 tvOS Build Tools"
+                                  Title=".NET 12.0 tvOS Build Tools"
                                   Description="Build tools for tvOS compilation and native linking."/>
       <_RuntimeComponentResources Include="microsoft-net-runtime-maccatalyst"
-                                  Title=".NET 11.0 Mac Catalyst Build Tools"
+                                  Title=".NET 12.0 Mac Catalyst Build Tools"
                                   Description="Build tools for Mac Catalyst compilation and native linking."/>
       <_RuntimeComponentResources Include="runtimes-ios"
+                                  Title=".NET 12.0 iOS Runtimes"
+                                  Description=".NET 12.0 runtime components for iOS execution."/>
+      <_RuntimeComponentResources Include="runtimes-tvos"
+                                  Title=".NET 12.0 tvOS Build Tools"
+                                  Description=".NET 12.0 runtime components for tvOS execution."/>
+      <_RuntimeComponentResources Include="runtimes-maccatalyst"
+                                  Title=".NET 12.0 Mac Catalyst Build Tools"
+                                  Description=".NET 12.0 runtime components for Mac Catalyst execution."/>
+
+      <_RuntimeComponentResources Include="microsoft-net-runtime-mono-tooling-net11"
+                                  Title=".NET 11.0 Shared Mobile Build Tools"
+                                  Description="Shared build tasks for mobile platform development."/>
+      <_RuntimeComponentResources Include="wasm-tools-net11"
+                                  Title=".NET 11.0 WebAssembly Build Tools"
+                                  Description="Build tools for WebAssembly ahead-of-time (AoT) compilation and native linking."/>
+      <_RuntimeComponentResources Include="wasm-experimental-net11"
+                                  Title=".NET 11.0 WebAssembly Experimental Tools"
+                                  Description=".NET 11.0 WebAssembly experimental tooling"/>
+      <_RuntimeComponentResources Include="wasi-experimental-net11"
+                                  Title=".NET 11.0 Wasi Experimental"
+                                  Description=".NET 11.0 Experimental SDK and tooling for WASI"/>
+      <_RuntimeComponentResources Include="microsoft-net-runtime-android-net11"
+                                  Title=".NET 11.0 Android Build Tools"
+                                  Description="Build tools for Android compilation and native linking."/>
+      <_RuntimeComponentResources Include="microsoft-net-runtime-android-aot-net11"
+                                  Title=".NET 11.0 Android Build Tools (AoT)"
+                                  Description="Build tools for Android ahead-of-time (AoT) compilation and native linking."/>
+      <_RuntimeComponentResources Include="microsoft-net-runtime-ios-net11"
+                                  Title=".NET 11.0 iOS Build Tools"
+                                  Description="Build tools for iOS compilation and native linking."/>
+      <_RuntimeComponentResources Include="microsoft-net-runtime-tvos-net11"
+                                  Title=".NET 11.0 tvOS Build Tools"
+                                  Description="Build tools for tvOS compilation and native linking."/>
+      <_RuntimeComponentResources Include="microsoft-net-runtime-maccatalyst-net11"
+                                  Title=".NET 11.0 Mac Catalyst Build Tools"
+                                  Description="Build tools for Mac Catalyst compilation and native linking."/>
+      <_RuntimeComponentResources Include="runtimes-ios-net11"
                                   Title=".NET 11.0 iOS Runtimes"
                                   Description=".NET 11.0 runtime components for iOS execution."/>
-      <_RuntimeComponentResources Include="runtimes-tvos"
+      <_RuntimeComponentResources Include="runtimes-tvos-net11"
                                   Title=".NET 11.0 tvOS Build Tools"
                                   Description=".NET 11.0 runtime components for tvOS execution."/>
-      <_RuntimeComponentResources Include="runtimes-maccatalyst"
+      <_RuntimeComponentResources Include="runtimes-maccatalyst-net11"
                                   Title=".NET 11.0 Mac Catalyst Build Tools"
                                   Description=".NET 11.0 runtime components for Mac Catalyst execution."/>
 
@@ -537,6 +519,9 @@
       <_EmsdkComponentResources Include="microsoft-net-sdk-emscripten"
                                 Title=".NET WebAssembly Build Tools (Emscripten)"
                                 Description="Build tools for WebAssembly ahead-of-time (AoT) compilation and native linking."/>
+      <_EmsdkComponentResources Include="microsoft-net-sdk-emscripten-net11"
+                                Title=".NET WebAssembly Build Tools for .NET 11 (Emscripten)"
+                                Description="Build tools for WebAssembly ahead-of-time (AoT) compilation and native linking on .NET 11"/>
       <_EmsdkComponentResources Include="microsoft-net-sdk-emscripten-net10"
                                 Title=".NET WebAssembly Build Tools for .NET 10 (Emscripten)"
                                 Description="Build tools for WebAssembly ahead-of-time (AoT) compilation and native linking on .NET 10"/>
@@ -625,13 +610,14 @@
           HeatExe="$(HeatExe)"
           ManifestMsiVersion="$(MsiVersion)"
           PackageSource="$(WorkloadPacksSource)"
-          PrebuiltPackMsiPackages="@(_PublishedEmsdkWorkloadMsis)"
+          PrebuiltPackMsiPackages="@(EmsdkWorkloadMsiPackageFiles)"
           ShortNames="@(ShortNames)"
           WixExe="$(WixExe)"
           WixExtensions="@(WixExtensions)"
           WorkloadManifestPackageFiles="@(EmsdkManifestPackages)">
       <Output TaskParameter="SwixProjects" ItemName="EmsdkSwixProjects" />
-      <Output TaskParameter="Msis" ItemName="EmsdkMsis" />
+      <!-- The pack MSIs are prebuilt by emsdk, so only the manifest MSIs are built here. -->
+      <Output TaskParameter="Msis" ItemName="EmsdkManifestMsis" />
     </CreateVisualStudioWorkload>
 
     <!-- Split workload build (see WorkloadBuildMode). These invocations are separate from the ones above as they require a
@@ -670,13 +656,13 @@
           ManifestMsiVersion="$(MsiVersion)"
           PackageSource="$(WorkloadPacksSource)"
           Platforms="$(_WorkloadPlatforms)"
-          PrebuiltPackMsiPackages="@(_PublishedEmsdkWorkloadMsis)"
+          PrebuiltPackMsiPackages="@(EmsdkWorkloadMsiPackageFiles)"
           ShortNames="@(ShortNames)"
           WixExe="$(WixExe)"
           WixExtensions="@(WixExtensions)"
           WorkloadManifestPackageFiles="@(EmsdkManifestPackages)">
       <Output TaskParameter="SwixProjects" ItemName="EmsdkSwixProjects" />
-      <Output TaskParameter="Msis" ItemName="EmsdkMsis" />
+      <Output TaskParameter="Msis" ItemName="EmsdkManifestMsis" />
     </CreateVisualStudioWorkload>
 
     <!-- Split SWIX projects for packs and components/manifests and build them into separate folders. This allows us to consume pack-only drops
@@ -733,12 +719,12 @@
 
     <ItemGroup>
       <Msis Include="@(RuntimeMsis)" />
-      <Msis Include="@(EmsdkMsis)" />
+      <Msis Include="@(EmsdkManifestMsis)" />
     </ItemGroup>
 
     <!-- Copy the generated wixpacks to the expected folder -->
     <Copy SourceFiles="%(RuntimeMsis.WixPack)" DestinationFolder="$(ArtifactsNonShippingPackagesDir)" />
-    <Copy SourceFiles="%(EmsdkMsis.WixPack)" DestinationFolder="$(ArtifactsNonShippingPackagesDir)" />
+    <Copy SourceFiles="%(EmsdkManifestMsis.WixPack)" DestinationFolder="$(ArtifactsNonShippingPackagesDir)" />
 
     <!-- Build all the MSI payload packages for NuGet. -->
     <ItemGroup>
