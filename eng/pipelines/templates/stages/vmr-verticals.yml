@@ -611,6 +611,30 @@ stages:
 
       ## Build Pass 2 verticals
 
+      # Build the cross-OS DACs. The DACs are built from source on this machine; the only inputs from other verticals
+      # are the Linux runtime packs (for libcoreclr.so), so this job only depends on the Linux verticals.
+      - ${{ if not(parameters.excludeRuntimeDependentJobs) }}:
+        - template: ../jobs/vmr-build.yml
+          parameters:
+            buildName: Windows
+            isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
+            isCodeqlActive: ${{ parameters.isCodeqlActive }}
+            sign: ${{ variables.signEnabled }}
+            signType: ${{ variables.signType }}
+            signDac: ${{ variables.signDacEnabled }}
+            pool: ${{ parameters.pool_Windows }}
+            targetOS: windows
+            targetArchitecture: x86
+            buildPass: 2
+            reuseBuildArtifactsFrom:
+            - Linux_x64
+            - Linux_Alpine_x64
+            - Linux_arm64
+            - Linux_Alpine_arm64
+            - Linux_arm
+            - Linux_Alpine_arm
+            brandingType: ${{ variables.brandingType }}
+
       # Build the Mono toolchain workload pack MSIs. This job only depends on the short-stack verticals.
       # The Windows verticals build the workload manifest MSIs, VS components and SDK bundles
       # themselves (WorkloadBuildMode=Vertical).
