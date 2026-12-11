@@ -6,7 +6,6 @@
     that target leaves InstallerPlatform unchanged and only logs a code-less mismatch warning, which fails the build
     when warnings are treated as errors.
   -->
-  <PropertyGroup Condition="'$(SkipResolveInstallerPlatform)' == 'true' and '$(RuntimeIdentifier)' == ''">
-    <PrepareForBuildDependsOn>$(PrepareForBuildDependsOn.Replace('ResolveInstallerPlatform;', ''))</PrepareForBuildDependsOn>
-  </PropertyGroup>
+  <Import Project="SkipResolveInstallerPlatform.targets"
+          Condition="'$(SkipResolveInstallerPlatform)' == 'true' and '$(RuntimeIdentifier)' == ''" />
 </Project>
