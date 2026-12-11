@@ -13,6 +13,8 @@
       product). The package itself is always 32-bit so that it writes to the same registry view the (x86) bundle engine reads.
     -->
     <InstallerPlatform>x86</InstallerPlatform>
+    <!-- Platform intentionally differs from InstallerPlatform; skip WiX's mismatch check (see AfterWix.Common.targets). -->
+    <SkipResolveInstallerPlatform>true</SkipResolveInstallerPlatform>
     <ProjectGuid>20248cd1-c5aa-4f42-ad88-bc260d64deea</ProjectGuid>
     <IsShipping>true</IsShipping>
     <SchemaVersion>2.0</SchemaVersion>

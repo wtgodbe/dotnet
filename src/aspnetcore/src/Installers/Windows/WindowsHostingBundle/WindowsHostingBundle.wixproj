@@ -18,6 +18,8 @@
       The bundle engine is always x86 so that every bundle runs on any Windows (and reads the same registry view).
     -->
     <InstallerPlatform>x86</InstallerPlatform>
+    <!-- Platform intentionally differs from InstallerPlatform; skip WiX's mismatch check (see AfterWix.Common.targets). -->
+    <SkipResolveInstallerPlatform>true</SkipResolveInstallerPlatform>
     <SchemaVersion>2.0</SchemaVersion>
     <!-- We import D.B.T ourselves in this file -->
     <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
