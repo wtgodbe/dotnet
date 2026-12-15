@@ -6,6 +6,10 @@
     <!-- The scenario-tests repo shouldn't be cleaned after building as we run tests from it. -->
     <CleanWhileBuilding>false</CleanWhileBuilding>
 
+    <!-- When the sdk repo is built in a join job (DotNetBuildSdkInPass2), the scenario tests run in that job and test the
+         SDK as if it was built in the first build pass. -->
+    <CommonArgs Condition="'$(DotNetBuildSdkInPass2)' == 'true' and '$(DotNetBuildPass)' == '2'">$(CommonArgs.Replace(' /p:DotNetBuildPass=2', ''))</CommonArgs>
+
     <TestArgs>$(TestArgs) /p:TestBinlogDir="$(ArtifactsLogRepoDir.TrimEnd('/\'))"</TestArgs>
     <TestArgs>$(TestArgs) /p:TestDotNetRoot="$(DotNetSdkExtractDir.TrimEnd('/\'))"</TestArgs>
 
