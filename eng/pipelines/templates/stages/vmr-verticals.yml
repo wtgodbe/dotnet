@@ -694,6 +694,11 @@ stages:
             targetOS: windows
             targetArchitecture: x86
             buildPass: 2
+            sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/runtime
+            reuseBuildArtifactsPatterns: |
+              **
+              !PDB/**
+              !**/*.symbols.nupkg
             reuseBuildArtifactsFrom:
             - Linux_x64
             - Linux_Alpine_x64
@@ -703,10 +708,10 @@ stages:
             - Linux_Alpine_arm
             brandingType: ${{ variables.brandingType }}
 
-      # build the ASP.NET Core hosting bundle and VS components
+      # build the ASP.NET Core hosting bundle, SiteExtension and IIS test components
       - template: ../jobs/vmr-build.yml
         parameters:
-          buildName: Windows
+          buildName: Windows_AspNetCore
           isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
           sign: ${{ variables.signEnabled }}
           signType: ${{ variables.signType }}
@@ -714,6 +719,35 @@ stages:
           targetOS: windows
           targetArchitecture: x64
           buildPass: 2
+          extraProperties: /p:DotNetBuildPass2Component=aspnetcore
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/aspnetcore
+          reuseBuildArtifactsPatterns: |
+            **
+            !PDB/**
+            !**/*.symbols.nupkg
+          reuseBuildArtifactsFrom:
+          - Windows_x64
+          - Windows_x86
+          - Windows_arm64
+          brandingType: ${{ variables.brandingType }}
+
+      # build the sdk VS components (MSBuildExtensions, TemplateLocator, VSTemplateLocator)
+      - template: ../jobs/vmr-build.yml
+        parameters:
+          buildName: Windows_VSComponents
+          isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
+          sign: ${{ variables.signEnabled }}
+          signType: ${{ variables.signType }}
+          pool: ${{ parameters.pool_Windows }}
+          targetOS: windows
+          targetArchitecture: x64
+          buildPass: 2
+          extraProperties: /p:DotNetBuildPass2Component=sdk
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk
+          reuseBuildArtifactsPatterns: |
+            **
+            !PDB/**
+            !**/*.symbols.nupkg
           reuseBuildArtifactsFrom:
           - Windows_x64
           - Windows_x86

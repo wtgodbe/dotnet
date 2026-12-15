@@ -19,10 +19,11 @@
     <RepositoryReference Include="runtime" DotNetBuildPass="2" />
   </ItemGroup>
 
-  <!-- Build the ASP.NET Core hosting bundle and VS components. -->
+  <!-- Build the ASP.NET Core hosting bundle and VS components. DotNetBuildPass2Component allows building them in
+       separate jobs (aspnetcore or sdk) so that they don't wait on each other. -->
   <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x64'">
-    <RepositoryReference Include="aspnetcore" DotNetBuildPass="2" />
-    <RepositoryReference Include="sdk" DotNetBuildPass="2" />
+    <RepositoryReference Include="aspnetcore" DotNetBuildPass="2" Condition="'$(DotNetBuildPass2Component)' == '' or '$(DotNetBuildPass2Component)' == 'aspnetcore'" />
+    <RepositoryReference Include="sdk" DotNetBuildPass="2" Condition="'$(DotNetBuildPass2Component)' == '' or '$(DotNetBuildPass2Component)' == 'sdk'" />
   </ItemGroup>
 
   <!-- Build the workloads. -->
