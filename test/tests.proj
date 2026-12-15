@@ -17,7 +17,7 @@
     <RunScenarioTests Condition="'$(ShortStack)' == 'true' or '$(PgoInstrument)' == 'true'">false</RunScenarioTests>
 
     <!-- Skip BuildPass>1 verticals as the live built SDK already got validated in the BuildPass=1 vertical. -->
-    <RunScenarioTests Condition="'$(DotNetBuildPass)' != '' and '$(DotNetBuildPass)' != '1'">false</RunScenarioTests>
+    <RunScenarioTests Condition="'$(DotNetBuildPass)' != '' and '$(DotNetBuildPass)' != '1' and '$(DotNetBuildSdkInPass2)' != 'true'">false</RunScenarioTests>
   </PropertyGroup>
 
   <ItemGroup>

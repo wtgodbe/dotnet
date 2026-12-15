@@ -15,15 +15,22 @@
   </ItemGroup>
 
   <!-- Build the cross-OS DACs. -->
-  <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x86'">
+  <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildSdkInPass2)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x86'">
     <RepositoryReference Include="runtime" DotNetBuildPass="2" />
   </ItemGroup>
 
   <!-- Build the ASP.NET Core hosting bundle and VS components. DotNetBuildPass2Component allows building them in
        separate jobs (aspnetcore or sdk) so that they don't wait on each other. -->
-  <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x64'">
+  <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildSdkInPass2)' != 'true' and '$(DotNetBuildPass)' == '2' and '$(TargetOS)' == 'windows' and '$(TargetArchitecture)' == 'x64'">
     <RepositoryReference Include="aspnetcore" DotNetBuildPass="2" Condition="'$(DotNetBuildPass2Component)' == '' or '$(DotNetBuildPass2Component)' == 'aspnetcore'" />
     <RepositoryReference Include="sdk" DotNetBuildPass="2" Condition="'$(DotNetBuildPass2Component)' == '' or '$(DotNetBuildPass2Component)' == 'sdk'" />
+  </ItemGroup>
+
+  <!-- Build the sdk repo in a per-architecture join job instead of in the first build pass of the Windows verticals
+       (DotNetBuildSdkInPass2). This allows the other join jobs (e.g. the ASP.NET Core hosting bundle) to start
+       as soon as the Windows verticals finish building the repos below sdk. See sdk.proj. -->
+  <ItemGroup Condition="'$(BuildWorkloads)' != 'true' and '$(DotNetBuildSdkInPass2)' == 'true' and '$(DotNetBuildPass)' == '2'">
+    <RepositoryReference Include="sdk" DotNetBuildPass="2" />
   </ItemGroup>
 
   <!-- Build the workloads. -->

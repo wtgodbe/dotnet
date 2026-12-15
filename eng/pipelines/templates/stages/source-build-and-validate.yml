@@ -280,6 +280,14 @@ stages:
               downloadFilePatterns: packages/Release/Shipping/**
               copyDestination: $(Pipeline.Workspace)/msft-pkgs
               flattenDirs: true
+          # The sdk repo is built in a separate join job.
+          - template: ../steps/download-artifacts.yml
+            parameters:
+              artifactDescription: Microsoft Windows SDK Packages
+              artifactName: Windows_SdkBuild_x64_BuildPass2_Artifacts
+              downloadFilePatterns: packages/Release/Shipping/**
+              copyDestination: $(Pipeline.Workspace)/msft-pkgs
+              flattenDirs: true
           - template: ../steps/download-artifacts.yml
             parameters:
               artifactDescription: Source Build Assets

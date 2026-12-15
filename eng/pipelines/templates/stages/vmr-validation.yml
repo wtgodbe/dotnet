@@ -69,6 +69,7 @@ stages:
         OS: Linux
         reuseBuildArtifactsFrom:
         - Windows_x64
+        - Windows_SdkBuild_x64_BuildPass2
         - Linux_x64
   - job: ValidateInstallers_Linux_arm64
     pool: ${{ parameters.pool_LinuxArm64 }}
@@ -80,6 +81,7 @@ stages:
         OS: Linux
         reuseBuildArtifactsFrom:
         - Windows_x64
+        - Windows_SdkBuild_x64_BuildPass2
         - Linux_arm64
   - ${{ if eq(variables.signType, 'real') }}:
     - job: ValidateSigning_Windows

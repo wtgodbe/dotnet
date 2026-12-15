@@ -154,8 +154,10 @@ stages:
           pool: ${{ parameters.pool_Windows }}
           targetOS: windows
           targetArchitecture: x64
-          extraProperties: /p:WorkloadBuildMode=Vertical
-          tagPipelineBuildWithSdkVersion: ${{ parameters.isOfficialBuild }}
+          # In full builds, the sdk repo is built in the Windows_SdkBuild join jobs.
+          extraProperties: /p:WorkloadBuildMode=Vertical ${{ iif(in(parameters.scope, 'full'), '/p:DotNetBuildSdkInPass2=true', '') }}
+          runTests: ${{ not(in(parameters.scope, 'full')) }}
+          tagPipelineBuildWithSdkVersion: ${{ and(parameters.isOfficialBuild, not(in(parameters.scope, 'full'))) }}
           brandingType: ${{ variables.brandingType }}
           sourceIndexName: dotnet-dotnet-windows
           sourceIndexIncludeRepos: 'winforms wpf windowsdesktop aspnetcore'
@@ -171,7 +173,9 @@ stages:
           pool: ${{ parameters.pool_Windows }}
           targetOS: windows
           targetArchitecture: x86
-          extraProperties: /p:WorkloadBuildMode=Vertical
+          # In full builds, the sdk repo is built in the Windows_SdkBuild join jobs.
+          extraProperties: /p:WorkloadBuildMode=Vertical ${{ iif(in(parameters.scope, 'full'), '/p:DotNetBuildSdkInPass2=true', '') }}
+          runTests: ${{ not(in(parameters.scope, 'full')) }}
           brandingType: ${{ variables.brandingType }}
 
     - ${{ if not(parameters.excludeRuntimeDependentJobs) }}:
@@ -641,7 +645,9 @@ stages:
           pool: ${{ parameters.pool_Windows }}
           targetOS: windows
           targetArchitecture: arm64
-          extraProperties: /p:WorkloadBuildMode=Vertical
+          # The sdk repo is built in the Windows_SdkBuild join jobs.
+          extraProperties: /p:WorkloadBuildMode=Vertical /p:DotNetBuildSdkInPass2=true
+          runTests: false
           brandingType: ${{ variables.brandingType }}
 
       - ${{ if parameters.enablePgo }}:
@@ -707,6 +713,72 @@ stages:
             - Linux_arm
             - Linux_Alpine_arm
             brandingType: ${{ variables.brandingType }}
+
+      # build the sdk repo (SDK layout, installers, workload manifest MSIs and the SDK bundle) for each Windows
+      # architecture. The Windows verticals only build sdk's dependencies (DotNetBuildSdkInPass2), so that the other
+      # join jobs don't have to wait for the sdk build. Only the x64 vertical publishes the RID-agnostic packages.
+      - template: ../jobs/vmr-build.yml
+        parameters:
+          buildName: Windows_SdkBuild
+          isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
+          sign: ${{ variables.signEnabled }}
+          signType: ${{ variables.signType }}
+          pool: ${{ parameters.pool_Windows }}
+          targetOS: windows
+          targetArchitecture: x64
+          buildPass: 2
+          extraProperties: /p:WorkloadBuildMode=Vertical /p:DotNetBuildSdkInPass2=true
+          tagPipelineBuildWithSdkVersion: ${{ parameters.isOfficialBuild }}
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk src/scenario-tests
+          reuseBuildArtifactsPatterns: |
+            **
+            !PDB/**
+            !**/*.symbols.nupkg
+          reuseBuildArtifactsFrom:
+          - Windows_x64
+          brandingType: ${{ variables.brandingType }}
+
+      - template: ../jobs/vmr-build.yml
+        parameters:
+          buildName: Windows_SdkBuild
+          isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
+          sign: ${{ variables.signEnabled }}
+          signType: ${{ variables.signType }}
+          pool: ${{ parameters.pool_Windows }}
+          targetOS: windows
+          targetArchitecture: x86
+          buildPass: 2
+          extraProperties: /p:WorkloadBuildMode=Vertical /p:DotNetBuildSdkInPass2=true
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk src/scenario-tests
+          reuseBuildArtifactsPatterns: |
+            **
+            !PDB/**
+            !**/*.symbols.nupkg
+          reuseBuildArtifactsFrom:
+          - Windows_x86
+          - Windows_x64
+          brandingType: ${{ variables.brandingType }}
+
+      - template: ../jobs/vmr-build.yml
+        parameters:
+          buildName: Windows_SdkBuild
+          isBuiltFromVmr: ${{ parameters.isBuiltFromVmr }}
+          sign: ${{ variables.signEnabled }}
+          signType: ${{ variables.signType }}
+          pool: ${{ parameters.pool_Windows }}
+          targetOS: windows
+          targetArchitecture: arm64
+          buildPass: 2
+          extraProperties: /p:WorkloadBuildMode=Vertical /p:DotNetBuildSdkInPass2=true
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk src/scenario-tests
+          reuseBuildArtifactsPatterns: |
+            **
+            !PDB/**
+            !**/*.symbols.nupkg
+          reuseBuildArtifactsFrom:
+          - Windows_arm64
+          - Windows_x64
+          brandingType: ${{ variables.brandingType }}
 
       # build the ASP.NET Core hosting bundle, SiteExtension and IIS test components
       - template: ../jobs/vmr-build.yml

@@ -26,6 +26,15 @@
     <BuildArgs Condition="'$(DotNetBuildSharedComponents)' != 'true'">$(BuildArgs) /p:DotNet1xxRuntimeVersion=$(MicrosoftNETCoreAppRefVersion) /p:DotNet1xxWorkloadManifestVersion=$(DotNet1xxWorkloadManifestVersion)</BuildArgs>
   </PropertyGroup>
 
+  <!-- When the sdk repo is built in a separate join job (DotNetBuildSdkInPass2), the first build pass only builds sdk's
+       dependencies, and the join job builds the sdk repo exactly as it would be built in the first build pass. -->
+  <PropertyGroup Condition="'$(DotNetBuildSdkInPass2)' == 'true'">
+    <IsUtilityProject Condition="'$(DotNetBuildPass)' == '' or '$(DotNetBuildPass)' == '1'">true</IsUtilityProject>
+    <CommonArgs Condition="'$(DotNetBuildPass)' == '2'">$(CommonArgs.Replace(' /p:DotNetBuildPass=2', ''))</CommonArgs>
+    <!-- Only the x64 vertical publishes RID-agnostic artifacts. -->
+    <EnableDefaultRidSpecificArtifacts Condition="'$(DotNetBuildPass)' == '2' and '$(TargetArchitecture)' != 'x64'">true</EnableDefaultRidSpecificArtifacts>
+  </PropertyGroup>
+
   <ItemGroup>
     <RepositoryReference Include="arcade" />
     <RepositoryReference Include="aspnetcore" />
