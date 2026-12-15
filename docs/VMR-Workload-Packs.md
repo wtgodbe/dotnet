@@ -41,8 +41,9 @@ The VMR splits workload builds using `WorkloadBuildMode` in
   Its `reuseBuildArtifactsFrom` list includes only short-stack jobs, so it can start without
   waiting for any Windows vertical.
 
-The Windows SDK bundles still build in pass 3. They get the workload manifest MSIs from their
-matching Windows vertical and continue to reuse all three Windows verticals for apphost MSIs.
+Each Windows vertical also builds its own SDK bundle in pass 1, chaining the workload manifest
+MSIs it just built. The bundle only chains same-architecture runtime MSIs, so no pass 3 join is
+needed.
 Staging must merge the per-architecture VS drops with the pack drops from `Windows_Workloads`.
 
 ## Short-Stack Builds
