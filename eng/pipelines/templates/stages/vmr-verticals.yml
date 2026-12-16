@@ -720,8 +720,8 @@ stages:
           - Windows_arm64
           brandingType: ${{ variables.brandingType }}
 
-      # build the workload pack MSIs for the packs built by the short-stack verticals and the emsdk packs.
-      # The workload manifest MSIs, the Mono AOT cross compiler pack MSIs and the VS components are built
+      # build the workload pack MSIs for the packs built by the short-stack verticals.
+      # The workload manifest MSIs, the Mono AOT cross compiler and emsdk pack MSIs and the VS components are built
       # by the Windows verticals (WorkloadBuildMode=Vertical), so this job doesn't depend on them.
       - ${{ if not(parameters.excludeRuntimeDependentJobs) }}:
         - template: ../jobs/vmr-build.yml
