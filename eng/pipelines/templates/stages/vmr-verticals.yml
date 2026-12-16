@@ -700,7 +700,7 @@ stages:
             targetOS: windows
             targetArchitecture: x86
             buildPass: 2
-            sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/runtime
+            sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/runtime src/scenario-tests
             reuseBuildArtifactsPatterns: |
               **
               !PDB/**
@@ -792,7 +792,7 @@ stages:
           targetArchitecture: x64
           buildPass: 2
           extraProperties: /p:DotNetBuildPass2Component=aspnetcore
-          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/aspnetcore
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/aspnetcore src/scenario-tests
           reuseBuildArtifactsPatterns: |
             **
             !PDB/**
@@ -815,7 +815,7 @@ stages:
           targetArchitecture: x64
           buildPass: 2
           extraProperties: /p:DotNetBuildPass2Component=sdk
-          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk
+          sparseCheckoutDirectories: eng prereqs repo-projects test src/arcade src/sdk src/scenario-tests
           reuseBuildArtifactsPatterns: |
             **
             !PDB/**
