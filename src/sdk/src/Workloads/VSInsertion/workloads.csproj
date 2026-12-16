@@ -24,16 +24,15 @@
     on the Windows verticals:
       ''         Build the manifest MSIs, pack MSIs and VS components of all workloads (default).
       'Vertical' Windows x64/x86/arm64 verticals: build the manifest MSIs for $(TargetArchitecture), the pack MSIs of the
-                 Mono AOT cross compiler packs built by that vertical and, on x64 only, the VS components.
-      'Packs'    Workloads job: build the remaining pack MSIs (Mono toolchain packs built by the short-stack verticals
-                 and emsdk packs).
+                 Mono AOT cross compiler and emsdk packs built by that vertical and, on x64 only, the VS components.
+      'Packs'    Workloads job: build the remaining pack MSIs (Mono toolchain packs built by the short-stack verticals).
   -->
   <PropertyGroup Condition="'$(WorkloadBuildMode)' != ''">
     <_WorkloadPlatforms Condition="'$(WorkloadBuildMode)' == 'Vertical'">$(TargetArchitecture)</_WorkloadPlatforms>
     <_CreateWorkloadManifestMsis>false</_CreateWorkloadManifestMsis>
     <_CreateWorkloadManifestMsis Condition="'$(WorkloadBuildMode)' == 'Vertical'">true</_CreateWorkloadManifestMsis>
     <_CreateEmsdkWorkloadPackMsis>false</_CreateEmsdkWorkloadPackMsis>
-    <_CreateEmsdkWorkloadPackMsis Condition="'$(WorkloadBuildMode)' == 'Packs'">true</_CreateEmsdkWorkloadPackMsis>
+    <_CreateEmsdkWorkloadPackMsis Condition="'$(WorkloadBuildMode)' == 'Vertical'">true</_CreateEmsdkWorkloadPackMsis>
     <_CreateWorkloadComponents>false</_CreateWorkloadComponents>
     <_CreateWorkloadComponents Condition="'$(WorkloadBuildMode)' == 'Vertical' and '$(TargetArchitecture)' == 'x64'">true</_CreateWorkloadComponents>
     <!-- Each Windows vertical produces its own VS drops, so make the zip names architecture-specific. -->
@@ -130,18 +129,20 @@
     <EmsdkWorkloadPacksToDownload Include="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).Sdk.win-arm64" />
   </ItemGroup>
 
-  <!-- The Workloads job only has the short-stack packs: skip the Windows runtime packs and the Mono AOT cross compiler
-       packs, which are built (and turned into MSIs) by the Windows verticals. -->
+  <!-- The Workloads job only has the short-stack packs: skip the Windows runtime packs, the Mono AOT cross compiler
+       packs and the emsdk packs, which are built (and turned into MSIs) by the Windows verticals. -->
   <ItemGroup Condition="'$(WorkloadBuildMode)' == 'Packs'">
     <RuntimeWorkloadPacksToDownload Remove="@(RuntimeWorkloadPacksToDownload->WithMetadataValue('ExcludeAsMsi', 'true'))" />
     <RuntimeWorkloadPacksToDownload Remove="Microsoft.NETCore.App.Runtime.AOT.win-*" />
+    <EmsdkWorkloadPacksToDownload Remove="@(EmsdkWorkloadPacksToDownload)" />
   </ItemGroup>
 
-  <!-- The Windows verticals only process the Mono AOT cross compiler packs that they build themselves. -->
+  <!-- The Windows verticals only process the Mono AOT cross compiler and emsdk packs that they build themselves. -->
   <ItemGroup Condition="'$(WorkloadBuildMode)' == 'Vertical'">
     <_OtherWorkloadPacks Include="@(RuntimeWorkloadPacksToDownload)" Exclude="Microsoft.NETCore.App.Runtime.AOT.win-$(TargetArchitecture).Cross.*" />
     <RuntimeWorkloadPacksToDownload Remove="@(_OtherWorkloadPacks)" />
-    <EmsdkWorkloadPacksToDownload Remove="@(EmsdkWorkloadPacksToDownload)" />
+    <_OtherEmsdkWorkloadPacks Include="@(EmsdkWorkloadPacksToDownload)" Exclude="Microsoft.NET.Runtime.Emscripten.$(EmscriptenVersionCurrent).*.win-$(TargetArchitecture)" />
+    <EmsdkWorkloadPacksToDownload Remove="@(_OtherEmsdkWorkloadPacks)" />
   </ItemGroup>
 
   <ItemGroup>

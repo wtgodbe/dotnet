@@ -35,9 +35,9 @@ The VMR splits workload builds using `WorkloadBuildMode` in
 `eng/pipelines/templates/stages/vmr-verticals.yml`:
 
 - **`Vertical`** (pass 1): Each Windows vertical builds its own workload manifest MSIs and VS
-  drop. The x64 and arm64 verticals wrap their local Mono AOT cross-compiler packs; x64 also
-  generates the VS components.
-- **`Packs`** (`Windows_Workloads`, pass 2): Builds the short-stack pack MSIs and emsdk pack MSIs.
+  drop. The x64 and arm64 verticals wrap their local Mono AOT cross-compiler and emsdk packs; x64
+  also generates the VS components.
+- **`Packs`** (`Windows_Workloads`, pass 2): Builds the short-stack pack MSIs.
   Its `reuseBuildArtifactsFrom` list includes only short-stack jobs, so it can start without
   waiting for any Windows vertical.
 
